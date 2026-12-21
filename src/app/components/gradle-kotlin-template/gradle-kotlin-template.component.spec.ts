@@ -35,7 +35,10 @@ dependencyResolutionManagement {
     @Suppress("UnstableApiUsage")
     repositories {
         mavenCentral()
-        maven { url = uri("https://jitpack.io") }
+        exclusiveContent {
+            forRepository { maven("https://jitpack.io") }
+            filter { includeGroupAndSubgroups("com.github.tommyettinger") }
+        }
     }
 }
 
@@ -120,6 +123,9 @@ class GdxGame : Game() {
     }
 }
 `);
+
+  add(zip, `${ROOT}teavm/src/main/resources/META-INF/services/org.teavm.extension.spi.reflection.ReflectionPolicy`,
+    'io.github.GameReflectionPolicy\n');
 
   add(zip, `${ROOT}lwjgl3/build.gradle.kts`, `group = "io.github"
 version = "1.0"
@@ -370,6 +376,29 @@ describe('GradleKotlinTemplateComponent', () => {
 
     const teaVmBuild = await fileContent(downloaded, '/teavm/build.gradle.kts');
     expect(teaVmBuild).toContain('mainClass.set("com.example.TeaVMLauncherKt")');
+  });
+
+  it('keeps the JitPack repository of TextraTypist and FreeTypist when TeaVM is unticked', async () => {
+    const component = await createComponent();
+    component.form.get('teaVmLauncher')?.setValue(false);
+    await component.downloadTemplate();
+
+    const downloaded = await new JSZip().loadAsync(downloadSpy.mock.calls[0][0]);
+
+    const settings = await fileContent(downloaded, '/settings.gradle.kts');
+    expect(settings).toContain('forRepository { maven("https://jitpack.io") }');
+    expect(settings).not.toContain('include(":teavm")');
+  });
+
+  it('adjusts the package of classes referenced in META-INF/services files', async () => {
+    const component = await createComponent();
+    component.form.get('packageName')?.setValue('com.example');
+    await component.downloadTemplate();
+
+    const downloaded = await new JSZip().loadAsync(downloadSpy.mock.calls[0][0]);
+
+    const services = await fileContent(downloaded, '/META-INF/services/org.teavm.extension.spi.reflection.ReflectionPolicy');
+    expect(services).toBe('com.example.GameReflectionPolicy\n');
   });
 
   it('leaves the Gdx-Controllers option unticked per default', async () => {

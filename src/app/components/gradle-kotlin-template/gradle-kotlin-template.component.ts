@@ -242,7 +242,8 @@ export class GradleKotlinTemplateComponent {
       }
 
       const extension = filePath.split('.').pop()?.toLowerCase();
-      if (extension && FILES_TO_UPDATE.includes(extension)) {
+      // service files reference classes by their fully qualified name and have no fixed extension
+      if ((extension && FILES_TO_UPDATE.includes(extension)) || filePath.includes('/META-INF/services/')) {
         filesToProcess.push(filePath);
       }
     }
@@ -259,6 +260,10 @@ export class GradleKotlinTemplateComponent {
           modifiedContent = content.replace(new RegExp(`package\\s+${escapedPackage}`, 'g'), `package ${packageName}`);
           modifiedContent = modifiedContent.replace(new RegExp(`import\\s+${escapedPackage}\\.(?!fourlastor\\.construo\\.Target)`, 'g'), `import ${packageName}.`);
           modifiedContent = modifiedContent.replaceAll(`"${defaultPackage}`, `"${packageName}`);
+        }
+
+        if (filePath.includes('/META-INF/services/')) {
+          modifiedContent = content.replace(new RegExp(`^${escapeRegExp(defaultPackage)}\\.`, 'gm'), `${packageName}.`);
         }
 
         // Rename package directories if they match the pattern
@@ -863,8 +868,7 @@ export class GradleKotlinTemplateComponent {
       modifiedContent = modifiedContent
         .split(LINE_ENDING)
         .filter(line => !line.includes('teavm') &&
-          !line.includes('TeaVM') &&
-          !line.includes('jitpack'))
+          !line.includes('TeaVM'))
         .join(LINE_ENDING);
     }
 
