@@ -2,7 +2,6 @@
   cursor: grab;
 }
 
-/* Smooth transitions for drag and drop */
 .card {
   transition: transform 0.2s ease-in-out;
   border-width: 1px;

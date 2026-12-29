@@ -33,10 +33,8 @@ export class ImageCombineComponent {
   dragOverIndex = signal<number>(-1);
   combinedZoom = signal<Zoom>(1);
 
-  // Form group for validation
   form: FormGroup;
 
-  // Properties accessed through the form
   get gridWidth(): number {
     return this.form.get('gridWidth')?.value || 2;
   }
@@ -76,7 +74,6 @@ export class ImageCombineComponent {
 
   private addFiles(files: File[]): void {
     this.errorDetails.set(null);
-    // New selection invalidates current combined output
     this.combinedImageUrl.set(null);
     for (const file of files) {
       const reader = new FileReader();
@@ -101,7 +98,6 @@ export class ImageCombineComponent {
     this.originalFileNames.update(names => names.filter((_, i) => i !== index));
     this.draggedIndex.set(-1);
     this.dragOverIndex.set(-1);
-    // Removal invalidates the current combined output
     this.combinedImageUrl.set(null);
     this.errorDetails.set(null);
   }
@@ -126,7 +122,6 @@ export class ImageCombineComponent {
     }
 
     try {
-      // Load all images with Jimp
       const jimpImages = [];
       for (const dataUrl of this.selectedImages()) {
         const jimpImage = await Jimp.read(dataUrl);
@@ -139,7 +134,6 @@ export class ImageCombineComponent {
         return;
       }
 
-      // Determine the size of the new image
       let newWidth = 0;
       let newHeight = 0;
       let imageIndex = 0;
@@ -161,10 +155,8 @@ export class ImageCombineComponent {
         newHeight += maxHeight;
       }
 
-      // Create a new image with the combined dimensions
       const combinedImage = new Jimp({width: newWidth, height: newHeight});
 
-      // Place each image in the grid
       imageIndex = 0;
       let currentY = 0;
       for (let y = 0; y < this.gridHeight; y++) {
@@ -172,7 +164,6 @@ export class ImageCombineComponent {
         let prevMaxHeight = 0;
         for (let x = 0; x < this.gridWidth; x++) {
           if (imageIndex < jimpImages.length) {
-            // Use blit to copy the image to the correct position in the grid
             if (jimpImages[imageIndex].bitmap.height > prevMaxHeight) {
               prevMaxHeight = jimpImages[imageIndex].bitmap.height;
             }
@@ -185,7 +176,6 @@ export class ImageCombineComponent {
         currentY += prevMaxHeight;
       }
 
-      // Convert the combined image to a data URL
       const buffer = await combinedImage.getBuffer("image/png");
       const base64String = buffer.toString('base64');
       this.combinedImageUrl.set(`data:image/png;base64,${base64String}`);
@@ -225,14 +215,12 @@ export class ImageCombineComponent {
       return;
     }
     this.swapImages(index, targetIndex);
-    // Reordering invalidates the current combined output
     this.combinedImageUrl.set(null);
     this.errorDetails.set(null);
     this.draggedIndex.set(-1);
     this.dragOverIndex.set(-1);
   }
 
-  // Drag and drop methods
   onDragStart(event: DragEvent, index: number): void {
     // Edge/Chromium need drag data set to start a proper drag instead of
     // falling back to a default page drag.
@@ -269,19 +257,15 @@ export class ImageCombineComponent {
       return;
     }
 
-    // Swap the images and file names
     const draggedIndex = this.draggedIndex();
     this.swapImages(draggedIndex, targetIndex);
 
-    // Reset the indices
     this.draggedIndex.set(-1);
     this.dragOverIndex.set(-1);
 
-    // Reordering invalidates the current combined output
     this.combinedImageUrl.set(null);
     this.errorDetails.set(null);
 
-    // Remove dragging class from body
     document.body.classList.remove('dragging');
   }
 

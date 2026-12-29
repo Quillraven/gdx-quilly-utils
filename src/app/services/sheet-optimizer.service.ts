@@ -16,16 +16,12 @@ export class SheetOptimizerService {
    * common bounding box that preserves every frame's original content position, so that the
    * baseline of animated content stays intact.
    *
-   * @param image the source spritesheet (returned by {@link Jimp.read})
-   * @param cols number of grid columns
-   * @param rows number of grid rows
    * @throws Error when all frames are fully transparent
    */
   optimize(image: JimpImage, cols: number, rows: number): OptimizedSheet {
     const tileW = Math.floor(image.bitmap.width / cols);
     const tileH = Math.floor(image.bitmap.height / rows);
 
-    // Scan each frame's pixels to find tight bounding boxes
     const totalFrames = rows * cols;
     const frameBounds: {x: number; y: number; w: number; h: number}[] = [];
 
@@ -51,7 +47,6 @@ export class SheetOptimizerService {
         : {x: fx + minX, y: fy + minY, w: maxX - minX + 1, h: maxY - minY + 1});
     }
 
-    // Find the common bounding box across all frames (in tile-relative coords)
     let relMinX = tileW;
     let relMinY = tileH;
     let relMaxX = 0;
@@ -73,7 +68,6 @@ export class SheetOptimizerService {
     const boxW = relMaxX - relMinX;
     const boxH = relMaxY - relMinY;
 
-    // Crop every frame to the same bounding box, preserving each frame's original content position
     const outW = boxW * cols;
     const outH = boxH * rows;
     const output = new Jimp({width: outW, height: outH, color: 0x00000000});

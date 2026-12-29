@@ -5,6 +5,7 @@ interface Tool {
   path: string;
   title: string;
   description: string;
+  external?: boolean;
 }
 
 @Component({
@@ -40,6 +41,12 @@ export class HomeComponent {
       path: '/gradle-kotlin-template',
       title: 'Gradle Kotlin Template',
       description: 'Generate a modern Gradle Kotlin DSL template for LibGDX Kotlin projects.'
+    },
+    {
+      path: 'https://github.com/Quillraven/kfg-editor',
+      title: 'kfg-editor',
+      description: 'A type-safe desktop config editor for 2D pixel-art games. Edit animations, hitboxes and other values of your Kotlin config classes.',
+      external: true
     }
   ];
 }

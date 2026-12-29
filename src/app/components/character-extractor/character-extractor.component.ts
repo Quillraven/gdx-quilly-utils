@@ -272,7 +272,6 @@ export class CharacterExtractorComponent {
     }
   }
 
-  /** Number of columns of an animation: the frame count of its longest direction row. */
   columnCount(group: AnimationGroup): number {
     return Math.max(...group.rows.map(row => row.frames.length));
   }

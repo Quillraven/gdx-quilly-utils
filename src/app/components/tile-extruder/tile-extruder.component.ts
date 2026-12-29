@@ -31,10 +31,8 @@ export class TileExtruderComponent {
   originalZoom = signal<Zoom>(1);
   extrudedZoom = signal<Zoom>(1);
 
-  // Form group for validation
   form: FormGroup;
 
-  // Properties accessed through the form
   get tileWidth(): number {
     return this.form.get('tileWidth')?.value || 16;
   }
@@ -137,8 +135,6 @@ export class TileExtruderComponent {
         }
       )
 
-      // The outputBuffer is a Node.js style Buffer.
-      // Convert it to a base64 data URL to display in an <img> tag.
       const base64String = outputBuffer.toString('base64');
       this.extrudedImageUrl.set(`data:image/png;base64,${base64String}`);
     } catch (error) {
@@ -160,7 +156,6 @@ export class TileExtruderComponent {
     }
 
     try {
-      // Suggest a filename
       const nameParts = this.originalFileName().split('.');
       const extension = nameParts.pop();
       const baseName = nameParts.join('.');

@@ -138,7 +138,6 @@ async function loadBitmap(path: string): Promise<Bitmap> {
   return {width: image.bitmap.width, height: image.bitmap.height, data: new Uint8Array(image.bitmap.data)};
 }
 
-/** Extracts the frames of the fixture and compares them pixel by pixel with the reference frames. */
 async function expectMatchesReference(character: string, directions: string[], sheets: Record<string, string>): Promise<void> {
   const sheetInputs: SheetInput[] = [];
   for (const [file, animation] of Object.entries(sheets)) {

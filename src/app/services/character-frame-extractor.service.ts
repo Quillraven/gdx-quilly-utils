@@ -60,7 +60,6 @@ export interface ExtractedFrame {
   index: number;
   width: number;
   height: number;
-  /** RGBA pixel data. */
   data: Uint8Array;
 }
 
@@ -103,7 +102,6 @@ export function sheetKey(animation: string, direction: string): string {
   return direction ? `${animation}_${direction}` : animation;
 }
 
-/** Returns the keys that are used by more than one sheet. */
 export function findDuplicateKeys(sheets: {animation: string; direction: string}[]): string[] {
   const seen = new Set<string>();
   const duplicates = new Set<string>();

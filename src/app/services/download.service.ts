@@ -25,7 +25,6 @@ export class DownloadService {
     filename: string,
     fileType: {description: string; accept: Record<string, string[]>}
   ): Promise<void> {
-    // Try the File System Access API first and fall back to a direct download.
     if (!(await this.downloadViaFilePicker(filename, blob, fileType))) {
       this.downloadDirectly(blob, filename);
     }
@@ -69,17 +68,14 @@ export class DownloadService {
   }
 
   private downloadDirectly(blob: Blob, filename: string): void {
-    // Create a download link
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
     link.download = filename;
 
-    // Trigger the download
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
 
-    // Clean up
     URL.revokeObjectURL(link.href);
   }
 }
